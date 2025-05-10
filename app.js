@@ -4,6 +4,8 @@ import * as aiInference from 'ai-inference';
 import * as multiplayer from 'multiplayer';
 import * as database from 'database';
 
+console.log('Dream Quest application script loading...');
+
 // Initialize application state
 let appState = {
     currentUser: null,
@@ -24,7 +26,8 @@ let appState = {
     },
     game: {
         isHost: false,
-        participants: []
+        participants: [],
+        room: null
     }
 };
 
@@ -60,102 +63,181 @@ const config = tweaks.config({
 
 // DOM elements
 const elements = {
-    screens: {
-        welcome: document.getElementById('welcome-screen'),
-        storyCreation: document.getElementById('story-creation'),
-        storyExperience: document.getElementById('story-experience'),
-        characterCreator: document.getElementById('character-creator')
-    },
-    buttons: {
-        login: document.getElementById('login-btn'),
-        createStory: document.getElementById('create-story-btn'),
-        joinStory: document.getElementById('join-story-btn'),
-        generateWorld: document.getElementById('generate-world-btn'),
-        confirmCharacter: document.getElementById('confirm-character-btn'),
-        regenerateCharacter: document.getElementById('regenerate-character-btn'),
-        customAction: document.getElementById('custom-action-btn'),
-        sendChat: document.getElementById('send-chat-btn')
-    },
-    inputs: {
-        storyTitle: document.getElementById('story-title'),
-        storyPremise: document.getElementById('story-premise'),
-        characterName: document.getElementById('character-name'),
-        characterBackground: document.getElementById('character-background'),
-        customAction: document.getElementById('custom-action-input'),
-        chatInput: document.getElementById('chat-input')
-    },
-    containers: {
-        settingOptions: document.querySelector('.setting-options'),
-        traitsSelection: document.querySelector('.traits-selection'),
-        actionOptions: document.getElementById('action-options'),
-        narrativeContainer: document.getElementById('narrative-container'),
-        narrativeText: document.getElementById('narrative-text'),
-        chatMessages: document.getElementById('chat-messages'),
-        inventoryItems: document.getElementById('inventory-items'),
-        characterPortraits: document.getElementById('character-portraits'),
-        modalContainer: document.getElementById('modal-container'),
-        modalBody: document.getElementById('modal-body'),
-        userProfile: document.getElementById('user-profile'),
-        username: document.getElementById('username')
-    },
-    images: {
-        sceneImage: document.getElementById('scene-image'),
-        characterPreview: document.getElementById('character-preview-img'),
-        profilePic: document.getElementById('profile-pic')
-    }
+    screens: {},
+    buttons: {},
+    inputs: {},
+    containers: {},
+    images: {}
 };
 
 // Initialize the application
 async function initApp() {
+    console.log('Initializing application...');
+    // Initialize element references
+    initializeElementReferences();
     attachEventListeners();
     checkExistingSession();
     preloadAssets();
+    console.log('Application initialized!');
+}
+
+// Initialize element references
+function initializeElementReferences() {
+    console.log('Initializing element references...');
+    
+    // Screens
+    elements.screens.welcome = document.getElementById('welcome-screen');
+    elements.screens.storyCreation = document.getElementById('story-creation');
+    elements.screens.storyExperience = document.getElementById('story-experience');
+    elements.screens.characterCreator = document.getElementById('character-creator');
+    
+    // Buttons
+    elements.buttons.login = document.getElementById('login-btn');
+    elements.buttons.createStory = document.getElementById('create-story-btn');
+    elements.buttons.joinStory = document.getElementById('join-story-btn');
+    elements.buttons.generateWorld = document.getElementById('generate-world-btn');
+    elements.buttons.confirmCharacter = document.getElementById('confirm-character-btn');
+    elements.buttons.regenerateCharacter = document.getElementById('regenerate-character-btn');
+    elements.buttons.customAction = document.getElementById('custom-action-btn');
+    elements.buttons.sendChat = document.getElementById('send-chat-btn');
+    
+    // Inputs
+    elements.inputs.storyTitle = document.getElementById('story-title');
+    elements.inputs.storyPremise = document.getElementById('story-premise');
+    elements.inputs.characterName = document.getElementById('character-name');
+    elements.inputs.characterBackground = document.getElementById('character-background');
+    elements.inputs.customAction = document.getElementById('custom-action-input');
+    elements.inputs.chatInput = document.getElementById('chat-input');
+    
+    // Containers
+    elements.containers.settingOptions = document.querySelector('.setting-options');
+    elements.containers.traitsSelection = document.querySelector('.traits-selection');
+    elements.containers.actionOptions = document.getElementById('action-options');
+    elements.containers.narrativeContainer = document.getElementById('narrative-container');
+    elements.containers.narrativeText = document.getElementById('narrative-text');
+    elements.containers.chatMessages = document.getElementById('chat-messages');
+    elements.containers.inventoryItems = document.getElementById('inventory-items');
+    elements.containers.characterPortraits = document.getElementById('character-portraits');
+    elements.containers.modalContainer = document.getElementById('modal-container');
+    elements.containers.modalBody = document.getElementById('modal-body');
+    elements.containers.userProfile = document.getElementById('user-profile');
+    elements.containers.username = document.getElementById('username');
+    
+    // Images
+    elements.images.sceneImage = document.getElementById('scene-image');
+    elements.images.characterPreview = document.getElementById('character-preview-img');
+    elements.images.profilePic = document.getElementById('profile-pic');
+    
+    // Log which elements were not found
+    Object.entries(elements).forEach(([category, categoryElements]) => {
+        Object.entries(categoryElements).forEach(([elementName, element]) => {
+            if (!element) {
+                console.error(`Element not found: ${category}.${elementName}`);
+            }
+        });
+    });
+    
+    console.log('Element references initialized');
 }
 
 // Event listeners
 function attachEventListeners() {
+    console.log('Attaching event listeners...');
+    
     // Navigation buttons
-    elements.buttons.login.addEventListener('click', showLoginModal);
-    elements.buttons.createStory.addEventListener('click', () => switchScreen('story-creation'));
-    elements.buttons.joinStory.addEventListener('click', showJoinStoryModal);
-    elements.buttons.generateWorld.addEventListener('click', generateWorld);
-    elements.buttons.confirmCharacter.addEventListener('click', confirmCharacter);
-    elements.buttons.regenerateCharacter.addEventListener('click', regenerateCharacter);
-    elements.buttons.customAction.addEventListener('click', submitCustomAction);
-    elements.buttons.sendChat.addEventListener('click', sendChatMessage);
-
+    if (elements.buttons.login) {
+        elements.buttons.login.addEventListener('click', showLoginModal);
+        console.log('Login button listener attached');
+    }
+    
+    if (elements.buttons.createStory) {
+        elements.buttons.createStory.addEventListener('click', () => {
+            console.log('Create Story button clicked');
+            switchScreen('story-creation');
+        });
+        console.log('Create Story button listener attached');
+    }
+    
+    if (elements.buttons.joinStory) {
+        elements.buttons.joinStory.addEventListener('click', showJoinStoryModal);
+        console.log('Join Story button listener attached');
+    }
+    
+    if (elements.buttons.generateWorld) {
+        elements.buttons.generateWorld.addEventListener('click', generateWorld);
+        console.log('Generate World button listener attached');
+    }
+    
+    if (elements.buttons.confirmCharacter) {
+        elements.buttons.confirmCharacter.addEventListener('click', confirmCharacter);
+        console.log('Confirm Character button listener attached');
+    }
+    
+    if (elements.buttons.regenerateCharacter) {
+        elements.buttons.regenerateCharacter.addEventListener('click', regenerateCharacter);
+        console.log('Regenerate Character button listener attached');
+    }
+    
+    if (elements.buttons.customAction) {
+        elements.buttons.customAction.addEventListener('click', submitCustomAction);
+        console.log('Custom Action button listener attached');
+    }
+    
+    if (elements.buttons.sendChat) {
+        elements.buttons.sendChat.addEventListener('click', sendChatMessage);
+        console.log('Send Chat button listener attached');
+    }
+    
     // Setting selection
-    elements.containers.settingOptions.querySelectorAll('.setting-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => selectSetting(e.target));
-    });
-
+    if (elements.containers.settingOptions) {
+        elements.containers.settingOptions.querySelectorAll('.setting-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => selectSetting(e.target));
+        });
+        console.log('Setting buttons listeners attached');
+    }
+    
     // Trait selection
-    elements.containers.traitsSelection.querySelectorAll('.trait-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => selectTrait(e.target));
-    });
-
+    if (elements.containers.traitsSelection) {
+        elements.containers.traitsSelection.querySelectorAll('.trait-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => selectTrait(e.target));
+        });
+        console.log('Trait buttons listeners attached');
+    }
+    
     // Modal close buttons
     document.querySelectorAll('.close-modal').forEach(btn => {
         btn.addEventListener('click', closeModal);
     });
-
+    
     // Key press events
-    elements.inputs.chatInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') sendChatMessage();
-    });
-
-    elements.inputs.customAction.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') submitCustomAction();
-    });
+    if (elements.inputs.chatInput) {
+        elements.inputs.chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendChatMessage();
+        });
+    }
+    
+    if (elements.inputs.customAction) {
+        elements.inputs.customAction.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') submitCustomAction();
+        });
+    }
+    
+    console.log('Event listeners attached');
 }
 
 // Check for existing login session
 async function checkExistingSession() {
     try {
-        const userData = await database.getCurrentUser();
-        if (userData) {
-            appState.currentUser = userData;
-            updateUserProfile(userData);
+        console.log('Checking existing session...');
+        // Create a simple local storage-based user system for demo purposes
+        const savedUser = localStorage.getItem('dreamQuestUser');
+        
+        if (savedUser) {
+            appState.currentUser = JSON.parse(savedUser);
+            updateUserProfile(appState.currentUser);
+            console.log('User session found:', appState.currentUser);
+        } else {
+            console.log('No existing user session found');
         }
     } catch (error) {
         console.error('Error checking session:', error);
@@ -164,25 +246,38 @@ async function checkExistingSession() {
 
 // Switch between application screens
 function switchScreen(screenId) {
+    console.log(`Switching to screen: ${screenId}`);
+    
     // Hide all screens
     Object.values(elements.screens).forEach(screen => {
-        screen.classList.remove('active');
+        if (screen) {
+            screen.classList.remove('active');
+        } else {
+            console.error('Screen element is null or undefined');
+        }
     });
-
+    
     // Show the requested screen
-    document.getElementById(screenId).classList.add('active');
-    appState.currentScreen = screenId;
-
-    // Additional actions based on screen
-    if (screenId === 'character-creator') {
-        generateCharacterImage();
-    } else if (screenId === 'story-experience') {
-        updateStoryView();
+    const targetScreen = document.getElementById(screenId);
+    if (targetScreen) {
+        targetScreen.classList.add('active');
+        appState.currentScreen = screenId;
+        console.log(`Successfully activated screen: ${screenId}`);
+        
+        // Additional actions based on screen
+        if (screenId === 'character-creator') {
+            generateCharacterImage();
+        } else if (screenId === 'story-experience') {
+            updateStoryView();
+        }
+    } else {
+        console.error(`Target screen with ID ${screenId} not found`);
     }
 }
 
 // Show login/register modal
 function showLoginModal() {
+    console.log('Showing login modal');
     const modalContent = `
         <h2>Login or Register</h2>
         <div class="form-group">
@@ -194,9 +289,9 @@ function showLoginModal() {
         </div>
         <p class="text-center">No password needed - this is a demo app</p>
     `;
-
+    
     showModal(modalContent);
-
+    
     // Add event listener to the login button
     document.getElementById('confirm-login-btn').addEventListener('click', async () => {
         const username = document.getElementById('login-username').value.trim();
@@ -219,9 +314,9 @@ function showJoinStoryModal() {
             <button id="confirm-join-btn" class="primary-btn">Join Adventure</button>
         </div>
     `;
-
+    
     showModal(modalContent);
-
+    
     // Add event listener to the join button
     document.getElementById('confirm-join-btn').addEventListener('click', async () => {
         const storyCode = document.getElementById('story-code').value.trim();
@@ -234,31 +329,36 @@ function showJoinStoryModal() {
 
 // Show modal with custom content
 function showModal(content) {
+    console.log('Showing modal with content');
     elements.containers.modalBody.innerHTML = content;
     elements.containers.modalContainer.classList.remove('hidden');
 }
 
 // Close the modal
 function closeModal() {
+    console.log('Closing modal');
     elements.containers.modalContainer.classList.add('hidden');
 }
 
 // Login user
 async function loginUser(username) {
     try {
-        // In a real app, you would have authentication here
+        console.log('Logging in user:', username);
+        // Create a simple user object for demo purposes
         const userData = {
             id: `user_${Date.now()}`,
             username: username,
             avatar: 'placeholder.png' // We'll generate this later
         };
-
+        
         appState.currentUser = userData;
-        await database.setCurrentUser(userData);
+        // Save user to local storage for session persistence
+        localStorage.setItem('dreamQuestUser', JSON.stringify(userData));
         updateUserProfile(userData);
-
+        
         // Generate a profile picture
         generateProfileImage(username);
+        console.log('User logged in successfully:', userData);
     } catch (error) {
         console.error('Login error:', error);
         alert('Failed to login. Please try again.');
@@ -275,15 +375,17 @@ function updateUserProfile(userData) {
 
 // Select a story setting
 function selectSetting(button) {
+    console.log('Selecting setting:', button.dataset.setting);
     // Remove selection from all buttons
     elements.containers.settingOptions.querySelectorAll('.setting-btn').forEach(btn => {
         btn.classList.remove('selected');
     });
-
+    
     // Add selection to clicked button
     button.classList.add('selected');
     appState.ui.settingSelected = button.dataset.setting;
-
+    console.log('Setting selected:', appState.ui.settingSelected);
+    
     // If custom setting, show a modal for custom input
     if (button.dataset.setting === 'custom') {
         showCustomSettingModal();
@@ -302,9 +404,9 @@ function showCustomSettingModal() {
             <button id="confirm-setting-btn" class="primary-btn">Confirm Setting</button>
         </div>
     `;
-
+    
     showModal(modalContent);
-
+    
     // Add event listener to the confirm button
     document.getElementById('confirm-setting-btn').addEventListener('click', () => {
         const customSetting = document.getElementById('custom-setting').value.trim();
@@ -319,9 +421,9 @@ function showCustomSettingModal() {
 function selectTrait(button) {
     // Toggle selection
     button.classList.toggle('selected');
-
+    
     const trait = button.dataset.trait;
-
+    
     // Update selected traits
     if (button.classList.contains('selected')) {
         // Add trait if not already in array
@@ -339,16 +441,18 @@ async function generateWorld() {
     const title = elements.inputs.storyTitle.value.trim();
     const premise = elements.inputs.storyPremise.value.trim();
     const setting = appState.ui.settingSelected;
-
+    
     if (!title || !premise || !setting) {
         alert('Please fill in all fields and select a setting');
         return;
     }
-
+    
+    console.log('Generating world with:', { title, premise, setting });
+    
     // Show loading indicator
     elements.buttons.generateWorld.textContent = 'Generating...';
     elements.buttons.generateWorld.disabled = true;
-
+    
     try {
         // Update story state
         appState.story.title = title;
@@ -356,48 +460,70 @@ async function generateWorld() {
         appState.story.setting = setting;
         appState.story.id = `story_${Date.now()}`;
         appState.game.isHost = true;
-
+        
+        console.log('Story state updated, generating opening scene with AI...');
+        
         // Generate initial scene with AI
         const prompt = `Create the opening scene for an interactive story titled "${title}" with the premise: ${premise}. Setting: ${setting.replace('custom:', '')}. Write a compelling opening paragraph that sets the scene and draws the player in.`;
-
-        const response = await aiInference.generateText({
-            model: config.aiModel,
-            prompt: prompt,
-            maxTokens: 300
-        });
-
-        appState.story.narrative.push(response.text);
-        appState.story.currentScene = {
-            text: response.text,
-            image: 'placeholder-scene.png', // Will be generated later
-            actions: generateInitialActions(setting)
-        };
-
-        // Create multiplayer room
-        const room = await multiplayer.createRoom({
-            name: title,
-            maxUsers: config.maxPlayers,
-            metadata: {
-                storyId: appState.story.id,
-                title: title,
-                setting: setting,
-                premise: premise
-            }
-        });
-
-        // Store story data in database
-        await database.setItem(`stories/${appState.story.id}`, {
+        
+        try {
+            const response = await aiInference.generateText({
+                prompt: prompt,
+                maxTokens: 300
+            });
+            
+            appState.story.narrative.push(response.text);
+            appState.story.currentScene = {
+                text: response.text,
+                image: 'placeholder-scene.png', // Will be generated later
+                actions: generateInitialActions(setting)
+            };
+            
+            console.log('AI generation successful, narrative:', response.text);
+        } catch (aiError) {
+            console.error('AI generation error:', aiError);
+            // Fallback to a default narrative if AI generation fails
+            const defaultNarrative = `You find yourself at the beginning of an adventure in a ${setting.replace('custom:', '')} world. The journey ahead is uncertain, but your determination is strong. What will you do next?`;
+            
+            appState.story.narrative.push(defaultNarrative);
+            appState.story.currentScene = {
+                text: defaultNarrative,
+                image: 'placeholder-scene.png',
+                actions: generateInitialActions(setting)
+            };
+            
+            console.log('Using default narrative due to AI error');
+        }
+        
+        // Initialize multiplayer if needed
+        try {
+            await initializeMultiplayer();
+        } catch (mpError) {
+            console.error('Multiplayer initialization error:', mpError);
+            // Continue in single-player mode if multiplayer fails
+        }
+        
+        // Store story data
+        localStorage.setItem(`dreamQuest_story_${appState.story.id}_info`, JSON.stringify({
             title: title,
             premise: premise,
             setting: setting,
-            hostId: appState.currentUser.id,
-            created: new Date().toISOString(),
-            roomId: room.id
-        });
-
+            hostId: appState.currentUser?.id || 'anonymous',
+            created: new Date().toISOString()
+        }));
+        
+        console.log('Story data saved, generating scene image...');
+        
         // Generate scene image
-        generateSceneImage();
-
+        try {
+            await generateSceneImage();
+        } catch (imgError) {
+            console.error('Scene image generation error:', imgError);
+            // Continue with placeholder if image generation fails
+        }
+        
+        console.log('World generation complete, moving to character creation');
+        
         // Move to character creation
         switchScreen('character-creator');
     } catch (error) {
@@ -415,7 +541,7 @@ function generateInitialActions(setting) {
         { text: 'Explore the surroundings', id: 'explore' },
         { text: 'Call out for anyone nearby', id: 'call_out' }
     ];
-
+    
     // Add setting-specific actions
     if (setting.includes('fantasy')) {
         actions.push({ text: 'Check your magical abilities', id: 'check_magic' });
@@ -426,30 +552,43 @@ function generateInitialActions(setting) {
     } else if (setting.includes('mystery')) {
         actions.push({ text: 'Search for clues', id: 'search_clues' });
     }
-
+    
     return actions;
 }
 
 // Generate a character image
 async function generateCharacterImage() {
+    console.log('Generating character image...');
     elements.buttons.regenerateCharacter.textContent = 'Generating...';
     elements.buttons.regenerateCharacter.disabled = true;
-
+    
     try {
         // Determine character description based on setting
         let settingDesc = appState.story.setting.replace('custom:', '');
         let prompt = `A character portrait in ${settingDesc} setting, digital art style, centered composition`;
-
-        const imageData = await aiInference.generateImage({
-            prompt: prompt,
-            width: 512,
-            height: 512
-        });
-
-        elements.images.characterPreview.src = imageData.url;
+        
+        console.log('Character image prompt:', prompt);
+        
+        try {
+            const imageData = await aiInference.generateImage({
+                prompt: prompt,
+                width: 512,
+                height: 512
+            });
+            
+            elements.images.characterPreview.src = imageData.url;
+            console.log('Character image generated successfully');
+        } catch (aiError) {
+            console.error('AI image generation error:', aiError);
+            // Use fallback placeholder image
+            elements.images.characterPreview.src = 'placeholder-character.png';
+            console.log('Using placeholder character image');
+        }
     } catch (error) {
         console.error('Error generating character image:', error);
         alert('Failed to generate character image. Using placeholder instead.');
+        // Make sure we have an image to show
+        elements.images.characterPreview.src = 'placeholder-character.png';
     } finally {
         elements.buttons.regenerateCharacter.textContent = 'Regenerate';
         elements.buttons.regenerateCharacter.disabled = false;
@@ -465,12 +604,12 @@ function regenerateCharacter() {
 async function confirmCharacter() {
     const name = elements.inputs.characterName.value.trim();
     const background = elements.inputs.characterBackground.value.trim();
-
+    
     if (!name) {
         alert('Please enter a character name');
         return;
     }
-
+    
     // Create character object
     const character = {
         id: `char_${Date.now()}`,
@@ -480,13 +619,13 @@ async function confirmCharacter() {
         image: elements.images.characterPreview.src,
         userId: appState.currentUser.id
     };
-
+    
     // Add character to story
     appState.story.characters.push(character);
-
-    // Store character in database
-    await database.setItem(`stories/${appState.story.id}/characters/${character.id}`, character);
-
+    
+    // Update story in database
+    updateStoryInDatabase();
+    
     // If multiplayer, notify others about the new character
     if (appState.game.isHost) {
         multiplayer.broadcast({
@@ -494,54 +633,75 @@ async function confirmCharacter() {
             character: character
         });
     }
-
+    
     // Generate scene image if not already generated
     if (elements.images.sceneImage.src.includes('placeholder')) {
         generateSceneImage();
     }
-
+    
     // Switch to story experience screen
     switchScreen('story-experience');
 }
 
 // Generate a scene image based on the current narrative
 async function generateSceneImage() {
+    console.log('Generating scene image...');
     try {
         const currentNarrative = appState.story.currentScene?.text || appState.story.narrative[0];
         const setting = appState.story.setting.replace('custom:', '');
-
+        
         const prompt = `A scene from a ${setting} setting: ${currentNarrative.substring(0, 100)}. Cinematic, detailed, digital art style.`;
-
-        const imageData = await aiInference.generateImage({
-            prompt: prompt,
-            width: 768,
-            height: 512
-        });
-
-        elements.images.sceneImage.src = imageData.url;
+        
+        console.log('Scene image prompt:', prompt);
+        
+        try {
+            const imageData = await aiInference.generateImage({
+                prompt: prompt,
+                width: 768,
+                height: 512
+            });
+            
+            elements.images.sceneImage.src = imageData.url;
+            console.log('Scene image generated successfully');
+        } catch (aiError) {
+            console.error('AI image generation error:', aiError);
+            // Keep using placeholder if generation fails
+            console.log('Using placeholder scene image');
+        }
     } catch (error) {
         console.error('Error generating scene image:', error);
-        // Keep using placeholder if generation fails
+        // Make sure we have an image to show
+        elements.images.sceneImage.src = 'placeholder-scene.png';
     }
 }
 
 // Generate a profile image for the user
 async function generateProfileImage(username) {
+    console.log('Generating profile image for:', username);
     try {
         const prompt = `Simple avatar for user ${username}, minimal, icon style, centered face, solid color background`;
-
-        const imageData = await aiInference.generateImage({
-            prompt: prompt,
-            width: 256,
-            height: 256
-        });
-
-        // Update user avatar
-        appState.currentUser.avatar = imageData.url;
-        elements.images.profilePic.src = imageData.url;
-
-        // Update in database
-        await database.setItem(`users/${appState.currentUser.id}`, appState.currentUser);
+        
+        console.log('Profile image prompt:', prompt);
+        
+        try {
+            const imageData = await aiInference.generateImage({
+                prompt: prompt,
+                width: 256,
+                height: 256
+            });
+            
+            // Update user avatar
+            appState.currentUser.avatar = imageData.url;
+            elements.images.profilePic.src = imageData.url;
+            
+            // Update in localStorage
+            localStorage.setItem('dreamQuestUser', JSON.stringify(appState.currentUser));
+            console.log('Profile image generated successfully');
+        } catch (aiError) {
+            console.error('AI image generation error:', aiError);
+            // Keep using placeholder if generation fails
+            console.log('Using placeholder profile image');
+        }
     } catch (error) {
         console.error('Error generating profile image:', error);
         // Keep using placeholder if generation fails
@@ -557,43 +717,79 @@ async function joinStory(storyCode) {
             showLoginModal();
             return;
         }
-
-        // Look up story in database
-        const storyData = await database.getItem(`stories/${storyCode}`);
-
-        if (!storyData) {
+        
+        console.log('Joining story with code:', storyCode);
+        
+        // Look up story in localStorage (for demo purposes)
+        const storyDataJSON = localStorage.getItem(`dreamQuest_story_${storyCode}_info`);
+        
+        if (!storyDataJSON) {
             alert('Story not found. Please check the code and try again.');
             return;
         }
-
-        // Join the multiplayer room
-        const room = await multiplayer.joinRoom(storyData.roomId);
-
+        
+        const storyData = JSON.parse(storyDataJSON);
+        console.log('Found story data:', storyData);
+        
         // Update app state
         appState.story.id = storyCode;
         appState.story.title = storyData.title;
         appState.story.premise = storyData.premise;
         appState.story.setting = storyData.setting;
         appState.game.isHost = false;
-
-        // Load characters and current state
-        const charactersData = await database.getItem(`stories/${storyCode}/characters`);
-        if (charactersData) {
-            appState.story.characters = Object.values(charactersData);
+        
+        // Try to join multiplayer room
+        let multiplayerJoined = false;
+        
+        try {
+            // Try to join with multiplayer API first
+            if (storyData.roomId) {
+                appState.game.room = await multiplayer.joinRoom(storyData.roomId);
+                multiplayerJoined = true;
+                console.log('Joined multiplayer room with ID:', storyData.roomId);
+            } else {
+                // Try a generic room with the story ID
+                appState.game.room = new WebsimSocket();
+                await appState.game.room.initialize();
+                multiplayerJoined = true;
+                console.log('Initialized WebsimSocket for multiplayer');
+            }
+            
+            if (multiplayerJoined) {
+                setupMultiplayerEvents();
+            }
+        } catch (mpError) {
+            console.error('Failed to join multiplayer room:', mpError);
+            alert('Could not join multiplayer room. You will play in single-player mode.');
         }
-
-        const narrativeData = await database.getItem(`stories/${storyCode}/narrative`);
-        if (narrativeData) {
-            appState.story.narrative = narrativeData;
-            appState.story.currentScene = {
-                text: narrativeData[narrativeData.length - 1],
-                actions: generateInitialActions(storyData.setting)
-            };
+        
+        // Load story data from localStorage
+        try {
+            const storyContentJSON = localStorage.getItem(`dreamQuest_story_${storyCode}`);
+            if (storyContentJSON) {
+                const storyContent = JSON.parse(storyContentJSON);
+                if (storyContent.narrative && storyContent.narrative.length > 0) {
+                    appState.story.narrative = storyContent.narrative;
+                }
+                if (storyContent.currentScene) {
+                    appState.story.currentScene = storyContent.currentScene;
+                } else if (appState.story.narrative.length > 0) {
+                    // Create a default scene from the last narrative entry
+                    appState.story.currentScene = {
+                        text: appState.story.narrative[appState.story.narrative.length - 1],
+                        actions: generateInitialActions(storyData.setting)
+                    };
+                }
+                if (storyContent.inventory) {
+                    appState.story.inventory = storyContent.inventory;
+                }
+                console.log('Loaded story content from storage');
+            }
+        } catch (storageError) {
+            console.error('Error loading story content:', storageError);
         }
-
-        // Setup event listeners for multiplayer
-        setupMultiplayerEvents();
-
+        
+        console.log('Moving to character creation');
         // Move to character creation
         switchScreen('character-creator');
     } catch (error) {
@@ -602,51 +798,126 @@ async function joinStory(storyCode) {
     }
 }
 
-// Set up event listeners for multiplayer
+// Initialize multiplayer for the story
+async function initializeMultiplayer() {
+    try {
+        console.log('Initializing multiplayer...');
+        
+        // Get the multiplayer room object
+        // Create a room with the story ID as the name
+        const roomParams = {
+            name: appState.story.title || 'Dream Quest Story',
+            maxUsers: config.maxPlayers || 4,
+            metadata: {
+                storyId: appState.story.id,
+                title: appState.story.title,
+                setting: appState.story.setting,
+                premise: appState.story.premise
+            }
+        };
+        
+        // Try creating a room with the multiplayer API
+        try {
+            appState.game.room = await multiplayer.createRoom(roomParams);
+            console.log('Multiplayer room created:', appState.game.room);
+        } catch (createErr) {
+            console.error('Error creating multiplayer room:', createErr);
+            
+            // Try alternate method
+            appState.game.room = new WebsimSocket();
+            await appState.game.room.initialize();
+            console.log('Multiplayer room initialized with WebsimSocket');
+        }
+        
+        // Set up event listeners
+        setupMultiplayerEvents();
+        
+        console.log('Multiplayer initialized successfully');
+        return true;
+    } catch (error) {
+        console.error('Error initializing multiplayer:', error);
+        alert('Failed to initialize multiplayer. The game will continue in single-player mode.');
+        return false;
+    }
+}
+
+// Setup event listeners for multiplayer
 function setupMultiplayerEvents() {
-    multiplayer.onMessage(message => {
-        switch (message.type) {
+    if (!appState.game.room) {
+        console.error('Cannot setup multiplayer events: room not initialized');
+        return;
+    }
+    
+    console.log('Setting up multiplayer events...');
+    
+    appState.game.room.onmessage = (event) => {
+        const data = event.data;
+        console.log('Received message:', data);
+        
+        switch (data.type) {
+            case 'connected':
+                console.log(`Client connected: ${data.clientId}, ${data.username}`);
+                addSystemChatMessage(`${data.username} has connected`);
+                break;
+                
+            case 'disconnected':
+                console.log(`Client disconnected: ${data.clientId}, ${data.username}`);
+                addSystemChatMessage(`${data.username} has disconnected`);
+                break;
+                
             case 'character_joined':
                 // Add new character to the story
-                const existingChar = appState.story.characters.find(c => c.id === message.character.id);
+                const existingChar = appState.story.characters.find(c => c.id === data.character.id);
                 if (!existingChar) {
-                    appState.story.characters.push(message.character);
-                    addCharacterPortrait(message.character);
-                    addSystemChatMessage(`${message.character.name} has joined the adventure!`);
+                    appState.story.characters.push(data.character);
+                    addCharacterPortrait(data.character);
+                    addSystemChatMessage(`${data.character.name} has joined the adventure!`);
                 }
                 break;
-
+                
             case 'narrative_update':
                 // Update narrative with new content
-                appState.story.narrative.push(message.text);
-                appState.story.currentScene = {
-                    text: message.text,
-                    actions: message.actions || []
-                };
-                updateStoryView();
+                if (data.text) {
+                    appState.story.narrative.push(data.text);
+                    appState.story.currentScene = {
+                        text: data.text,
+                        actions: data.actions || []
+                    };
+                    updateStoryView();
+                }
                 break;
-
+                
             case 'chat_message':
                 // Display chat message
-                addChatMessage(message.userId, message.username, message.text);
+                addChatMessage(data.userId, data.username, data.text);
                 break;
-
+                
             case 'action_taken':
                 // Show action notification
-                addSystemChatMessage(`${message.characterName} ${message.actionText}`);
+                addSystemChatMessage(`${data.characterName} ${data.actionText}`);
                 break;
+                
+            default:
+                console.log('Unhandled message type:', data.type);
         }
+    };
+    
+    // Subscribe to presence updates for user join/leave events
+    appState.game.room.subscribePresence((presence) => {
+        console.log('Presence update:', presence);
+        // Handle presence updates if needed
     });
+    
+    console.log('Multiplayer events setup complete');
+}
 
-    multiplayer.onUserJoin(user => {
-        appState.game.participants.push(user);
-        addSystemChatMessage(`${user.name} has connected`);
-    });
-
-    multiplayer.onUserLeave(user => {
-        appState.game.participants = appState.game.participants.filter(p => p.id !== user.id);
-        addSystemChatMessage(`${user.name} has disconnected`);
-    });
+// Broadcast a message to other players
+function broadcastMessage(messageData) {
+    if (appState.game.room) {
+        appState.game.room.send(messageData);
+    } else {
+        console.warn('Cannot broadcast message: multiplayer not initialized');
+    }
 }
 
 // Update the story view with current state
@@ -655,7 +926,7 @@ function updateStoryView() {
     if (appState.story.currentScene && appState.story.currentScene.text) {
         elements.containers.narrativeText.textContent = appState.story.currentScene.text;
     }
-
+    
     // Update action buttons
     elements.containers.actionOptions.innerHTML = '';
     if (appState.story.currentScene && appState.story.currentScene.actions) {
@@ -668,13 +939,13 @@ function updateStoryView() {
             elements.containers.actionOptions.appendChild(actionButton);
         });
     }
-
+    
     // Update character portraits
     elements.containers.characterPortraits.innerHTML = '';
     appState.story.characters.forEach(character => {
         addCharacterPortrait(character);
     });
-
+    
     // Update inventory if needed
     updateInventoryDisplay();
 }
@@ -693,7 +964,7 @@ function addCharacterPortrait(character) {
 // Update inventory display
 function updateInventoryDisplay() {
     elements.containers.inventoryItems.innerHTML = '';
-
+    
     // Group items by type
     const itemCounts = {};
     appState.story.inventory.forEach(item => {
@@ -706,20 +977,20 @@ function updateInventoryDisplay() {
             };
         }
     });
-
+    
     // Create inventory items
     Object.values(itemCounts).forEach(itemData => {
         const itemElement = document.createElement('div');
         itemElement.classList.add('inventory-item');
         itemElement.title = itemData.item.name;
         itemElement.dataset.itemId = itemData.item.id;
-
+        
         // Item image or icon
         const itemImg = document.createElement('img');
         itemImg.src = itemData.item.image || 'placeholder-item.png';
         itemImg.alt = itemData.item.name;
         itemElement.appendChild(itemImg);
-
+        
         // Item count badge if more than 1
         if (itemData.count > 1) {
             const countBadge = document.createElement('span');
@@ -727,10 +998,10 @@ function updateInventoryDisplay() {
             countBadge.textContent = itemData.count;
             itemElement.appendChild(countBadge);
         }
-
+        
         // Add click event to show item details
         itemElement.addEventListener('click', () => showItemDetails(itemData.item));
-
+        
         elements.containers.inventoryItems.appendChild(itemElement);
     });
 }
@@ -748,9 +1019,9 @@ function showItemDetails(item) {
             <button id="examine-item-btn" class="secondary-btn">Examine Closer</button>
         </div>
     `;
-
+    
     showModal(modalContent);
-
+    
     // Add event listeners
     document.getElementById('use-item-btn').addEventListener('click', () => useItem(item));
     document.getElementById('examine-item-btn').addEventListener('click', () => examineItem(item));
@@ -759,27 +1030,27 @@ function showItemDetails(item) {
 // Use an item from inventory
 async function useItem(item) {
     closeModal();
-
+    
     // Find the current character of the player
     const playerCharacter = appState.story.characters.find(c => c.userId === appState.currentUser.id);
     if (!playerCharacter) return;
-
+    
     // Generate AI response for using the item
     const prompt = `The character ${playerCharacter.name} uses ${item.name} in the current situation: ${appState.story.currentScene.text}. Describe what happens in a short paragraph.`;
-
+    
     try {
         const response = await aiInference.generateText({
             model: config.aiModel,
             prompt: prompt,
             maxTokens: 150
         });
-
+        
         // Add to narrative
         addToNarrative(response.text);
-
+        
         // Broadcast action to other players
         broadcastAction(playerCharacter.name, `used ${item.name}.`);
-
+        
         // Remove one instance of the item from inventory
         const itemIndex = appState.story.inventory.findIndex(i => i.id === item.id);
         if (itemIndex >= 0) {
@@ -794,24 +1065,24 @@ async function useItem(item) {
 // Examine an item closely
 async function examineItem(item) {
     closeModal();
-
+    
     // Find the current character of the player
     const playerCharacter = appState.story.characters.find(c => c.userId === appState.currentUser.id);
     if (!playerCharacter) return;
-
+    
     // Generate AI response for examining the item
     const prompt = `${playerCharacter.name} examines ${item.name} more closely. Describe what they discover or notice that wasn't immediately apparent.`;
-
+    
     try {
         const response = await aiInference.generateText({
             model: config.aiModel,
             prompt: prompt,
             maxTokens: 100
         });
-
+        
         // Add system message about the examination
         addSystemChatMessage(`${playerCharacter.name} examines the ${item.name} closely: ${response.text}`);
-
+        
         // Broadcast action to other players
         broadcastAction(playerCharacter.name, `is closely examining ${item.name}.`);
     } catch (error) {
@@ -823,70 +1094,110 @@ async function examineItem(item) {
 async function takeAction(action) {
     // Find the current character of the player
     const playerCharacter = appState.story.characters.find(c => c.userId === appState.currentUser.id);
+    
     if (!playerCharacter) {
         alert('You need to create a character first!');
         return;
     }
-
+    
+    console.log('Taking action:', action);
+    
     try {
         // Generate AI response based on the action
         const currentNarrative = appState.story.currentScene.text;
         const settingDesc = appState.story.setting.replace('custom:', '');
-
+        
         const prompt = `Continue the interactive story in a ${settingDesc} setting. Current situation: ${currentNarrative}\n\nThe character ${playerCharacter.name} chooses to ${action.text}.\n\nDescribe what happens next in a vivid, ${config.narrativeStyle} paragraph, and include a surprising development or discovery. Don't resolve the situation completely - leave it open for further choices.`;
-
-        const response = await aiInference.generateText({
-            model: config.aiModel,
-            prompt: prompt,
-            maxTokens: 300
-        });
-
-        // Add to narrative
-        addToNarrative(response.text);
-
-        // Generate new possible actions
-        const newActionsPrompt = `Based on this situation: ${response.text}\n\nGenerate 3-4 possible actions the character could take next. Each action should be a short phrase starting with a verb. Format as a JSON array of objects, each with 'text' and 'id' properties.`;
-
-        const actionsResponse = await aiInference.generateText({
-            model: config.aiModel,
-            prompt: newActionsPrompt,
-            maxTokens: 150
-        });
-
-        let newActions = [];
+        
+        console.log('Generating AI response for action...');
+        let responseText;
+        
         try {
-            // Try to parse JSON actions
-            newActions = JSON.parse(actionsResponse.text);
-        } catch (e) {
-            // Fallback to default actions if parsing fails
-            console.error('Failed to parse actions JSON', e);
-            newActions = [
-                { text: 'Continue forward', id: 'continue' },
-                { text: 'Look around', id: 'look_around' },
-                { text: 'Rest for a moment', id: 'rest' }
-            ];
+            // Try using AI generation
+            const response = await aiInference.chat.completions.create({
+                messages: [
+                    {
+                        role: "user",
+                        content: prompt
+                    }
+                ]
+            });
+            
+            responseText = response.content;
+            console.log('AI generation successful');
+        } catch (aiError) {
+            console.error('AI generation error:', aiError);
+            // Fallback to a default response
+            responseText = `As ${playerCharacter.name} decides to ${action.text.toLowerCase()}, the situation changes unexpectedly. There are new possibilities ahead, but also new challenges.`;
+            console.log('Using fallback response');
         }
-
+        
+        // Add to narrative
+        addToNarrative(responseText);
+        
+        // Generate new possible actions
+        let newActions = [
+            { text: 'Continue forward', id: 'continue' },
+            { text: 'Look around', id: 'look_around' },
+            { text: 'Rest for a moment', id: 'rest' }
+        ];
+        
+        try {
+            // Try to generate actions with AI
+            const actionsPrompt = `Based on this situation: ${responseText}\n\nGenerate 3-4 possible actions the character could take next. Each action should be a short phrase starting with a verb. Format as a JSON array of objects, each with 'text' and 'id' properties.`;
+            
+            const actionsResponse = await aiInference.chat.completions.create({
+                messages: [
+                    {
+                        role: "user",
+                        content: actionsPrompt
+                    }
+                ],
+                json: true
+            });
+            
+            try {
+                // Try to parse JSON actions
+                const parsedActions = JSON.parse(actionsResponse.content);
+                if (Array.isArray(parsedActions) && parsedActions.length > 0) {
+                    newActions = parsedActions;
+                    console.log('AI-generated actions:', newActions);
+                }
+            } catch (parseError) {
+                console.error('Failed to parse actions JSON', parseError);
+                // We'll use the default actions defined above
+            }
+        } catch (aiError) {
+            console.error('Error generating actions with AI:', aiError);
+            // We'll use the default actions defined above
+        }
+        
         // Update current scene
         appState.story.currentScene = {
-            text: response.text,
+            text: responseText,
             actions: newActions
         };
-
-        // Broadcast action to other players
-        broadcastAction(playerCharacter.name, action.text);
-
-        // Update story state in database
+        
+        // Broadcast action to other players if multiplayer is initialized
+        if (appState.game.room) {
+            appState.game.room.send({
+                type: 'action_taken',
+                characterName: playerCharacter.name,
+                actionText: action.text
+            });
+        }
+        
+        // Update story state
         updateStoryInDatabase();
-
+        
         // Update UI
         updateStoryView();
-
+        
         // Generate new scene image occasionally (1 in 3 chance)
         if (Math.random() < 0.3) {
             generateSceneImage();
         }
-
+        
         // Randomly generate item discovery (1 in 5 chance)
         if (Math.random() < 0.2) {
             generateItemDiscovery();
@@ -900,18 +1211,18 @@ async function takeAction(action) {
 // Submit a custom action
 async function submitCustomAction() {
     const customActionText = elements.inputs.customAction.value.trim();
-
+    
     if (!customActionText) return;
-
+    
     // Create an action object
     const customAction = {
         text: customActionText,
         id: `custom_${Date.now()}`
     };
-
+    
     // Take the action
     await takeAction(customAction);
-
+    
     // Clear the input
     elements.inputs.customAction.value = '';
 }
@@ -919,7 +1230,7 @@ async function submitCustomAction() {
 // Add new text to the narrative
 function addToNarrative(text) {
     appState.story.narrative.push(text);
-
+    
     // If this is the host, broadcast to other players
     if (appState.game.isHost) {
         multiplayer.broadcast({
@@ -933,16 +1244,16 @@ function addToNarrative(text) {
 // Send a chat message
 function sendChatMessage() {
     const chatText = elements.inputs.chatInput.value.trim();
-
+    
     if (!chatText || !appState.currentUser) return;
-
+    
     // Find the player's character
     const playerCharacter = appState.story.characters.find(c => c.userId === appState.currentUser.id);
     const characterName = playerCharacter ? playerCharacter.name : appState.currentUser.username;
-
+    
     // Add to chat display
     addChatMessage(appState.currentUser.id, characterName, chatText);
-
+    
     // Broadcast to other players
     multiplayer.broadcast({
         type: 'chat_message',
@@ -950,7 +1261,7 @@ function sendChatMessage() {
         username: characterName,
         text: chatText
     });
-
+    
     // Clear input
     elements.inputs.chatInput.value = '';
 }
@@ -959,17 +1270,17 @@ function sendChatMessage() {
 function addChatMessage(userId, username, text) {
     const chatMessage = document.createElement('div');
     chatMessage.classList.add('chat-message');
-
+    
     // Determine if this is the current user
     if (userId === appState.currentUser?.id) {
         chatMessage.classList.add('user');
     } else {
         chatMessage.classList.add('other');
     }
-
+    
     chatMessage.innerHTML = `<strong>${username}:</strong> ${text}`;
     elements.containers.chatMessages.appendChild(chatMessage);
-
+    
     // Auto-scroll to bottom
     elements.containers.chatMessages.scrollTop = elements.containers.chatMessages.scrollHeight;
 }
@@ -981,7 +1292,7 @@ function addSystemChatMessage(text) {
     chatMessage.style.fontStyle = 'italic';
     chatMessage.style.color = '#777';
     chatMessage.textContent = text;
-
+    
     elements.containers.chatMessages.appendChild(chatMessage);
     elements.containers.chatMessages.scrollTop = elements.containers.chatMessages.scrollHeight;
 }
@@ -998,73 +1309,18 @@ function broadcastAction(characterName, actionText) {
 // Update story in database
 async function updateStoryInDatabase() {
     try {
-        // Save narrative
-        await database.setItem(`stories/${appState.story.id}/narrative`, appState.story.narrative);
-
-        // Save current scene
-        await database.setItem(`stories/${appState.story.id}/currentScene`, appState.story.currentScene);
-
-        // Save inventory if it exists
-        if (appState.story.inventory.length > 0) {
-            await database.setItem(`stories/${appState.story.id}/inventory`, appState.story.inventory);
-        }
+        console.log('Updating story in database...');
+        
+        // For demo purposes, save to local storage
+        localStorage.setItem(`dreamQuest_story_${appState.story.id}`, JSON.stringify({
+            narrative: appState.story.narrative,
+            currentScene: appState.story.currentScene,
+            inventory: appState.story.inventory
+        }));
+        
+        console.log('Story updated in database');
     } catch (error) {
         console.error('Error updating story in database:', error);
-    }
-}
-
-// Generate a random item discovery
-async function generateItemDiscovery() {
-    try {
-        // Generate item details based on the setting and current situation
-        const settingDesc = appState.story.setting.replace('custom:', '');
-        const currentScene = appState.story.currentScene.text;
-
-        const prompt = `Generate a random item that could be discovered in this ${settingDesc} setting, based on the current situation: ${currentScene.substring(0, 100)}. Format as JSON with properties: id (string), name (string), description (string), and usage (string).`;
-
-        const response = await aiInference.generateText({
-            model: config.aiModel,
-            prompt: prompt,
-            maxTokens: 150
-        });
-
-        let itemData;
-        try {
-            // Try to parse JSON item
-            itemData = JSON.parse(response.text);
-        } catch (e) {
-            console.error('Failed to parse item JSON', e);
-            return;
-        }
-
-        // Generate item image
-        const imagePrompt = `A ${itemData.name} in ${settingDesc} style, isolated on transparent background, detailed item illustration`;
-
-        const imageData = await aiInference.generateImage({
-            prompt: imagePrompt,
-            width: 256,
-            height: 256
-        });
-
-        // Add image URL to item data
-        itemData.image = imageData.url;
-
-        // Add item to inventory
-        appState.story.inventory.push(itemData);
-
-        // Update inventory display
-        updateInventoryDisplay();
-
-        // Add notification
-        addSystemChatMessage(`You found a ${itemData.name}!`);
-
-        // Add to narrative if main player
-        if (appState.game.isHost) {
-            const itemNarrative = `As you proceed, you notice something interesting. ${itemData.name} - ${itemData.description}`;
-            addToNarrative(itemNarrative);
-        }
-    } catch (error) {
-        console.error('Error generating item discovery:', error);
     }
 }
 
@@ -1077,7 +1333,7 @@ function preloadAssets() {
         'placeholder-character.png',
         'placeholder-item.png'
     ];
-
+    
     placeholders.forEach(placeholder => {
         generatePlaceholderImage(placeholder);
     });
@@ -1088,7 +1344,7 @@ async function generatePlaceholderImage(filename) {
     // Basic placeholder colors for different types
     let color = '#7e57c2'; // Default purple
     let size = [256, 256];
-
+    
     if (filename.includes('scene')) {
         color = '#26c6da'; // Blue for scenes
         size = [768, 512];
@@ -1099,31 +1355,121 @@ async function generatePlaceholderImage(filename) {
         color = '#ffca28'; // Yellow for items
         size = [128, 128];
     }
-
+    
     // Create simple placeholder with text
     const canvas = document.createElement('canvas');
     canvas.width = size[0];
     canvas.height = size[1];
     const ctx = canvas.getContext('2d');
-
+    
     // Fill background
     ctx.fillStyle = color;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-
+    
     // Add text
     ctx.fillStyle = 'white';
     ctx.font = 'bold 24px Arial';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('Loading...', canvas.width / 2, canvas.height / 2);
-
+    
     // Convert to data URL
     const dataUrl = canvas.toDataURL('image/png');
-
+    
     // Set as source for placeholder images
     document.querySelectorAll(`img[src="${filename}"]`).forEach(img => {
         img.src = dataUrl;
     });
+}
+
+// Generate a random item discovery
+async function generateItemDiscovery() {
+    console.log('Generating random item discovery...');
+    try {
+        // Generate item details based on the setting and current situation
+        const settingDesc = appState.story.setting.replace('custom:', '');
+        const currentScene = appState.story.currentScene.text;
+        
+        // Default item in case AI generation fails
+        let itemData = {
+            id: `item_${Date.now()}`,
+            name: 'Mysterious Object',
+            description: 'A strange item with unknown properties.',
+            usage: 'Its purpose is not yet clear.'
+        };
+        
+        try {
+            // Try to generate item with AI
+            const prompt = `Generate a random item that could be discovered in this ${settingDesc} setting, based on the current situation: ${currentScene.substring(0, 100)}. Format as JSON with properties: id (string), name (string), description (string), and usage (string).`;
+            
+            const response = await aiInference.chat.completions.create({
+                messages: [
+                    {
+                        role: "user",
+                        content: prompt
+                    }
+                ],
+                json: true
+            });
+            
+            try {
+                // Try to parse JSON item
+                const parsedItem = JSON.parse(response.content);
+                if (parsedItem && parsedItem.name) {
+                    // Ensure the item has an ID
+                    parsedItem.id = parsedItem.id || `item_${Date.now()}`;
+                    itemData = parsedItem;
+                    console.log('AI-generated item:', itemData);
+                }
+            } catch (parseError) {
+                console.error('Failed to parse item JSON', parseError);
+                // We'll use the default item defined above
+            }
+        } catch (aiError) {
+            console.error('AI generation error:', aiError);
+            // We'll use the default item defined above
+        }
+        
+        // Try to generate item image
+        itemData.image = 'placeholder-item.png'; // Default fallback
+        
+        try {
+            const imagePrompt = `A ${itemData.name} in ${settingDesc} style, isolated on transparent background, detailed item illustration`;
+            
+            const imageData = await aiInference.generateImage({
+                prompt: imagePrompt,
+                width: 256,
+                height: 256,
+                transparent: true
+            });
+            
+            // Add image URL to item data
+            itemData.image = imageData.url;
+            console.log('Item image generated successfully');
+        } catch (imgError) {
+            console.error('Error generating item image:', imgError);
+            // Keep using the placeholder
+        }
+        
+        // Add item to inventory
+        appState.story.inventory.push(itemData);
+        
+        // Update inventory display
+        updateInventoryDisplay();
+        
+        // Add notification
+        addSystemChatMessage(`You found a ${itemData.name}!`);
+        
+        // Add to narrative if main player
+        if (appState.game.isHost) {
+            const itemNarrative = `As you proceed, you notice something interesting. ${itemData.name} - ${itemData.description}`;
+            addToNarrative(itemNarrative);
+        }
+        
+        console.log('Item discovery completed');
+    } catch (error) {
+        console.error('Error generating item discovery:', error);
+    }
 }
 
 // Initialize the application when the DOM is loaded

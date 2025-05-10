@@ -127,7 +127,7 @@ main {
 }
 
 .screen.active {
-    display: block;
+    display: block !important;
 }
 
 /* Welcome Screen */
