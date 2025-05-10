@@ -1,1 +1,161 @@
-<!-- v1: content unavailable -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream Quest: Interactive AI Storytelling Adventure</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>Dream Quest</h1>
+            <div class="user-controls">
+                <button id="login-btn" class="primary-btn">Login / Register</button>
+                <div id="user-profile" class="hidden">
+                    <img id="profile-pic" src="placeholder.png" alt="Profile">
+                    <span id="username">Guest</span>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <div id="welcome-screen" class="screen active">
+                <div class="welcome-content">
+                    <h2>Welcome to Dream Quest</h2>
+                    <p>Create and explore interactive stories with friends and AI</p>
+                    <div class="action-buttons">
+                        <button id="create-story-btn" class="primary-btn">Create New Story</button>
+                        <button id="join-story-btn" class="secondary-btn">Join Existing Story</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="story-creation" class="screen">
+                <h2>Create Your Story</h2>
+                <div class="creation-form">
+                    <div class="form-group">
+                        <label for="story-title">Story Title</label>
+                        <input type="text" id="story-title" placeholder="Enter a captivating title...">
+                    </div>
+                    <div class="form-group">
+                        <label for="story-premise">Story Premise</label>
+                        <textarea id="story-premise" placeholder="Describe the starting point of your adventure..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Story Setting</label>
+                        <div class="setting-options">
+                            <button class="setting-btn" data-setting="fantasy">Fantasy</button>
+                            <button class="setting-btn" data-setting="scifi">Sci-Fi</button>
+                            <button class="setting-btn" data-setting="horror">Horror</button>
+                            <button class="setting-btn" data-setting="mystery">Mystery</button>
+                            <button class="setting-btn" data-setting="custom">Custom</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <button id="generate-world-btn" class="primary-btn">Generate World</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="story-experience" class="screen">
+                <div class="story-container">
+                    <div class="world-view">
+                        <div id="scene-image-container">
+                            <img id="scene-image" src="placeholder-scene.png" alt="Story Scene">
+                        </div>
+                        <div id="character-portraits">
+                            <!-- Character portraits will be dynamically added here -->
+                        </div>
+                    </div>
+                    <div class="story-text">
+                        <div id="narrative-container">
+                            <p id="narrative-text">Your adventure begins...</p>
+                        </div>
+                    </div>
+                    <div class="player-actions">
+                        <div id="action-options">
+                            <!-- Action buttons will be dynamically added here -->
+                        </div>
+                        <div class="custom-action">
+                            <input type="text" id="custom-action-input" placeholder="Or type your own action...">
+                            <button id="custom-action-btn">Submit</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="collaboration-panel">
+                    <div class="chat-container">
+                        <h3>Adventure Party</h3>
+                        <div id="chat-messages">
+                            <!-- Chat messages will appear here -->
+                        </div>
+                        <div class="chat-input">
+                            <input type="text" id="chat-input" placeholder="Send a message...">
+                            <button id="send-chat-btn">Send</button>
+                        </div>
+                    </div>
+                    <div class="inventory-container">
+                        <h3>Inventory</h3>
+                        <div id="inventory-items">
+                            <!-- Inventory items will be added here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="character-creator" class="screen">
+                <h2>Create Your Character</h2>
+                <div class="character-form">
+                    <div class="character-preview">
+                        <img id="character-preview-img" src="placeholder-character.png" alt="Character Preview">
+                        <button id="regenerate-character-btn">Regenerate</button>
+                    </div>
+                    <div class="character-details">
+                        <div class="form-group">
+                            <label for="character-name">Character Name</label>
+                            <input type="text" id="character-name" placeholder="Enter character name...">
+                        </div>
+                        <div class="form-group">
+                            <label for="character-background">Background Story</label>
+                            <textarea id="character-background" placeholder="Describe your character's history..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Character Traits</label>
+                            <div class="traits-selection">
+                                <button class="trait-btn" data-trait="brave">Brave</button>
+                                <button class="trait-btn" data-trait="clever">Clever</button>
+                                <button class="trait-btn" data-trait="mysterious">Mysterious</button>
+                                <button class="trait-btn" data-trait="strong">Strong</button>
+                                <button class="trait-btn" data-trait="charming">Charming</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <button id="confirm-character-btn" class="primary-btn">Confirm Character</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div id="modal-container" class="hidden">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                <div id="modal-body"></div>
+            </div>
+        </div>
+
+        <script type="importmap">
+            {
+                "imports": {
+                    "tweaks": "https://unpkg.com/@websim/tweaks@latest/+esm",
+                    "ai-inference": "https://unpkg.com/@websim/ai-inference@latest/+esm",
+                    "multiplayer": "https://unpkg.com/@websim/multiplayer@latest/+esm",
+                    "database": "https://unpkg.com/@websim/database@latest/+esm"
+                }
+            }
+        </script>
+        <script src="app.js" type="module"></script>
+    </div>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
